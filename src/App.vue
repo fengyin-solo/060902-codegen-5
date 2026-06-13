@@ -4,6 +4,7 @@
       <h1 @click="$router.push('/')" class="logo">✉️ 旧短信情书展</h1>
       <nav>
         <router-link to="/">首页</router-link>
+        <router-link to="/portrait">联系人画像</router-link>
         <router-link to="/wall">情书墙</router-link>
         <router-link to="/gallery">匿名广场</router-link>
       </nav>

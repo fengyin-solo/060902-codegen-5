@@ -5,6 +5,8 @@ export const store = reactive({
   selectedConversation: null,
   loveLetters: [],
   anonymousPosts: [],
+  portraits: [],
+  selectedPortrait: null,
   processing: false,
   error: null,
 
@@ -16,8 +18,16 @@ export const store = reactive({
     this.loveLetters = letters
   },
 
+  setPortraits(portraits) {
+    this.portraits = portraits
+  },
+
   setSelectedConversation(conv) {
     this.selectedConversation = conv
+  },
+
+  setSelectedPortrait(portrait) {
+    this.selectedPortrait = portrait
   },
 
   addAnonymousPost(post) {
@@ -36,6 +46,8 @@ export const store = reactive({
     this.conversations = []
     this.selectedConversation = null
     this.loveLetters = []
+    this.portraits = []
+    this.selectedPortrait = null
     this.error = null
   }
 })

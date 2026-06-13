@@ -3,13 +3,15 @@ import frequencyDetector from './frequencyDetector.js'
 import loveLetterDetector from './loveLetterDetector.js'
 import quarrelDetector from './quarrelDetector.js'
 import cuteDetector from './cuteDetector.js'
+import portraitDetector from './portraitDetector.js'
 
 const detectors = [
   keywordDetector,
   frequencyDetector,
   loveLetterDetector,
   quarrelDetector,
-  cuteDetector
+  cuteDetector,
+  portraitDetector
 ]
 
 export function registerDetector(detector) {
@@ -137,6 +139,32 @@ function highlightMessages(conversation, scores) {
   })
 }
 
+export function generatePortraits(conversations) {
+  const portraits = []
+  
+  for (const conv of conversations) {
+    try {
+      const portrait = portraitDetector.generatePortrait(conv)
+      if (portrait) {
+        const detectorResult = runAllDetectors([conv])[0]
+        portraits.push({
+          conversation: conv,
+          portrait,
+          scores: detectorResult?.scores || {},
+          tags: detectorResult?.tags || [],
+          totalScore: detectorResult?.totalScore || 0,
+        })
+      }
+    } catch (e) {
+      console.error(`Portrait generation error for ${conv.name}:`, e)
+    }
+  }
+  
+  portraits.sort((a, b) => (b.portrait?.relationship?.score || 0) - (a.portrait?.relationship?.score || 0))
+  
+  return portraits
+}
+
 export default detectors
 
 export {
@@ -144,5 +172,6 @@ export {
   frequencyDetector,
   loveLetterDetector,
   quarrelDetector,
-  cuteDetector
+  cuteDetector,
+  portraitDetector
 }
