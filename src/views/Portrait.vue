@@ -18,11 +18,22 @@
       </div>
     </div>
 
-    <div v-if="store.portraits.length === 0" class="empty-state">
+    <div v-if="loading" class="empty-state">
+      <div class="loading-spinner"></div>
+      <h3>正在加载数据...</h3>
+      <p>请稍候，正在恢复您的画像数据</p>
+    </div>
+
+    <div v-else-if="store.portraits.length === 0" class="empty-state">
       <div class="icon">👤</div>
       <h3>还没有画像数据</h3>
       <p>先去首页上传短信备份，或者加载演示数据看看效果吧</p>
-      <router-link to="/" class="btn btn-primary">去上传</router-link>
+      <div class="empty-actions">
+        <router-link to="/" class="btn btn-primary">去上传</router-link>
+        <button v-if="store.hasPersistedData()" @click="retryLoad" class="btn btn-secondary">
+          🔄 重新加载本地数据
+        </button>
+      </div>
     </div>
 
     <div v-else class="portrait-container">
@@ -298,7 +309,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { store } from '@/store'
 
@@ -306,6 +317,27 @@ const router = useRouter()
 const filterType = ref('all')
 const selectedPortrait = ref(null)
 const showConversation = ref(false)
+const loading = ref(true)
+
+onMounted(() => {
+  const ensureDataReady = () => {
+    if (store._initialized) {
+      loading.value = false
+      if (store.portraits.length > 0 && store.selectedPortrait) {
+        selectedPortrait.value = store.selectedPortrait
+      }
+    } else {
+      setTimeout(ensureDataReady, 100)
+    }
+  }
+  ensureDataReady()
+})
+
+watch(() => store.portraits, () => {
+  if (store.portraits.length === 0) {
+    selectedPortrait.value = null
+  }
+}, { deep: true })
 
 const filterTypes = [
   { value: 'all', label: '全部', emoji: '📋' },
@@ -409,7 +441,20 @@ function getCategoryName(key) {
 
 function viewConversation(portrait) {
   selectedPortrait.value = portrait
+  store.setSelectedPortrait(portrait)
   showConversation.value = true
+}
+
+function retryLoad() {
+  loading.value = true
+  store._initialized = false
+  setTimeout(() => {
+    const loaded = store.initFromStorage()
+    loading.value = false
+    if (!loaded) {
+      store.setError('未能加载本地数据，请重新上传')
+    }
+  }, 500)
 }
 
 function formatDate(timestamp) {

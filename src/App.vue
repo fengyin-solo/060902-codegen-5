@@ -23,4 +23,10 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
+import { store } from '@/store'
+
+onMounted(() => {
+  store.initFromStorage()
+})
 </script>
